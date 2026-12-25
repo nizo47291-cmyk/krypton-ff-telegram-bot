@@ -1,11 +1,67 @@
-<div align="center">
+# KRYPTON FF — Telegram Bot
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+بوت تيليجرام احترافي ومستقل مخصص حصرياً لفحص حسابات لعبة **Free Fire**، مرتبط مباشرة بنظام وخادم منصة **Krypton FF** (`https://krypton-ff.vercel.app/`).
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 🚀 المميزات والخصائص
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **فحص حسابات Free Fire مباشر ودقيق:** جلب بيانات اللاعب الفورية من الخادم الرسمي (الاسم، UID، المستوى، المنطقة، الإعجابات، الرتبة، رتبة كلاش سكواد، واسم النقابة).
+- **واجهة تيليجرام متكاملة (باللغة العربية - RTL):** أزرار تفاعلية احترافية (Inline Keyboards) وتجربة مستخدم سلسة.
+- **أوامر المستخدمين:**
+  - `/start` - القائمة الرئيسية والترحيب.
+  - `/check` - بدء فحص حساب Free Fire جديد.
+  - `/history` - عرض سجل آخر عمليات الفحص الخاصة بالمستخدم.
+  - `/help` - دليل الاستخدام والتعليمات.
+- **لوحة تحكم المشرفين المحمية:**
+  - `/admin` - لوحة التحكم العامة والإحصائيات.
+  - `/stats` - إحصائيات النظام التفصيلية.
+  - `/users` - قائمة المستخدمين المسجلين.
+  - `/status` - فحص حالة الاتصال بخادم المنصة.
+- **هندسة خادم آمنة وسريعة:** مبني باستخدام **Node.js**، **TypeScript**، **Telegraf**، وجاهز للتشغيل والنشر على **Vercel Serverless Functions**.
 
-</div>
+---
+
+## ⚙️ متطلبات التشغيل وإعداد البيئة (.env)
+
+أنشئ ملف `.env` في جذر المشروع وأضف المتطلبات التالية:
+
+```env
+TELEGRAM_BOT_TOKEN="أدخل_توكن_البوت_من_BotFather"
+ADMIN_USER_IDS="معرف_المشرف_1,معرف_المشرف_2"
+WEBHOOK_SECRET="كلمة_سر_الويبهاك_السرية"
+PORT=3000
+```
+
+---
+
+## 🛠️ التثبيت والتشغيل المحلي
+
+1. تثبيت الحزم:
+   ```bash
+   npm install
+   ```
+2. تشغيل وضع التطوير:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## 🌐 إعداد Webhook على تيليجرام
+
+بعد نشر المشروع على **Vercel** (أو أي استضافة سحابية)، قم بربط Webhook البوت عبر إرسال الطلب التالي (استبدل القيم بمعرفاتك):
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+     -H "Content-Type: application/json" \
+     -d '{"url": "https://<your-vercel-domain>.vercel.app/api/telegram-webhook/<WEBHOOK_SECRET>"}'
+```
+
+---
+
+## 🔒 الأمان وحماية الخادم
+
+- يتم التحقق من صحة معرفات الـ UID (من 6 إلى 12 رقماً).
+- حماية أوامر المشرفين بحيث لا يستطيع تنفيذها سوى المعرفات المحددة في `ADMIN_USER_IDS`.
+- عدم كشف مفاتيح السيرفر أو الأسرار الداخلية للمستخدمين.
