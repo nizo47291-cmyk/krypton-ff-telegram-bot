@@ -1,6 +1,18 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+function maskWebhookUrl(rawUrl: unknown): string {
+  if (typeof rawUrl !== 'string' || !rawUrl) {
+    return '(not set)';
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    return `${parsed.origin}/[HIDDEN]`;
+  } catch {
+    return '[HIDDEN]';
+  }
+}
+
 async function getWebhookInfo() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
 
@@ -13,14 +25,18 @@ async function getWebhookInfo() {
   try {
     const response = await fetch(url);
     const data = await response.json() as any;
-    if (data.ok) {
+    if (data.ok && data.result) {
+      const sanitizedResult = {
+        ...data.result,
+        url: maskWebhookUrl(data.result.url)
+      };
       console.log('📊 Telegram Webhook Status Info:');
-      console.log(JSON.stringify(data.result, null, 2));
+      console.log(JSON.stringify(sanitizedResult, null, 2));
     } else {
-      console.error('❌ Failed to get webhook info:', data.description || data);
+      console.error('❌ Failed to get webhook info:', data.description || 'Unknown Telegram API error');
     }
-  } catch (error: any) {
-    console.error('❌ Error calling Telegram getWebhookInfo API:', error?.message);
+  } catch {
+    console.error('❌ Error calling Telegram getWebhookInfo API.');
   }
 }
 

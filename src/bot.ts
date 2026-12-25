@@ -1,7 +1,7 @@
 import { Telegraf, Markup, Context } from 'telegraf';
-import { checkFreeFireAccount } from './checker';
-import { db } from './db';
-import { handleAdminCommand, handleStatsCommand, handleUsersCommand, handleStatusCommand } from './admin';
+import { checkFreeFireAccount } from './checker.js';
+import { db } from './db.js';
+import { handleAdminCommand, handleStatsCommand, handleUsersCommand, handleStatusCommand } from './admin.js';
 
 const token = process.env.TELEGRAM_BOT_TOKEN || '';
 

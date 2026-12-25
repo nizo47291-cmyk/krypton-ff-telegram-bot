@@ -1,8 +1,9 @@
+import crypto from 'node:crypto';
 import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createBot } from './src/bot';
+import { createBot } from './src/bot.js';
 
 dotenv.config();
 
@@ -17,15 +18,42 @@ const PORT = process.env.PORT || 3000;
 // Initialize Telegram Bot
 const bot = createBot();
 
+function isValidSecretToken(incoming: string | string[] | undefined, expected: string): boolean {
+  if (typeof incoming !== 'string') {
+    return false;
+  }
+  const incomingBuf = Buffer.from(incoming, 'utf8');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  if (incomingBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(incomingBuf, expectedBuf);
+}
+
 if (bot) {
-  const webhookSecret = process.env.WEBHOOK_SECRET || 'krypton_secret_token';
-  const webhookPath = `/api/telegram-webhook/${webhookSecret}`;
+  const webhookPath = '/api/telegram-webhook';
 
   // Register webhook route for Telegram
   app.post(webhookPath, (req: Request, res: Response) => {
-    bot.handleUpdate(req.body, res).catch((err) => {
-      console.error('Webhook error:', err);
-      res.status(500).send('Webhook Error');
+    const secret = process.env.WEBHOOK_SECRET;
+    if (!secret) {
+      console.error('Webhook Error: WEBHOOK_SECRET is not configured.');
+      res.status(500).json({ error: 'Webhook secret not configured' });
+      return;
+    }
+
+    const incomingSecret = req.headers['x-telegram-bot-api-secret-token'];
+    if (!isValidSecretToken(incomingSecret, secret)) {
+      console.warn('Webhook Warning: Unauthorized webhook request with invalid or missing secret token.');
+      res.status(403).json({ error: 'Forbidden: Invalid secret token' });
+      return;
+    }
+
+    bot.handleUpdate(req.body, res).catch(() => {
+      console.error('Webhook execution error occurred during update handling.');
+      if (!res.headersSent) {
+        res.status(500).send('Webhook Error');
+      }
     });
   });
 

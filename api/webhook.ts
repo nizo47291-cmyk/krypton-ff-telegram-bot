@@ -1,6 +1,19 @@
-import { createBot } from '../src/bot';
+import crypto from 'node:crypto';
+import { createBot } from '../src/bot.js';
 
 const bot = createBot();
+
+function isValidSecretToken(incoming: string | string[] | undefined, expected: string): boolean {
+  if (typeof incoming !== 'string') {
+    return false;
+  }
+  const incomingBuf = Buffer.from(incoming, 'utf8');
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  if (incomingBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(incomingBuf, expectedBuf);
+}
 
 export default async function handler(req: any, res: any) {
   if (req.method === 'GET') {
@@ -15,21 +28,23 @@ export default async function handler(req: any, res: any) {
     }
 
     const secret = process.env.WEBHOOK_SECRET;
-    if (secret) {
-      const incomingSecret = req.headers['x-telegram-bot-api-secret-token'];
-      if (!incomingSecret || incomingSecret !== secret) {
-        console.warn('Webhook Warning: Unauthorized webhook request with invalid or missing secret token.');
-        return res.status(403).json({ error: 'Forbidden: Invalid secret token' });
-      }
+    if (!secret) {
+      console.error('Webhook Error: WEBHOOK_SECRET is not configured.');
+      return res.status(500).json({ error: 'Webhook secret not configured' });
+    }
+
+    const incomingSecret = req.headers['x-telegram-bot-api-secret-token'];
+    if (!isValidSecretToken(incomingSecret, secret)) {
+      console.warn('Webhook Warning: Unauthorized webhook request with invalid or missing secret token.');
+      return res.status(403).json({ error: 'Forbidden: Invalid secret token' });
     }
 
     try {
       await bot.handleUpdate(req.body, res);
-      // Ensure HTTP 200 is sent if bot.handleUpdate hasn't already sent a response
       if (!res.headersSent) {
         return res.status(200).json({ ok: true });
       }
-    } catch (error: any) {
+    } catch {
       console.error('Vercel webhook execution error occurred during update handling.');
       if (!res.headersSent) {
         return res.status(500).json({ error: 'Internal Server Error' });

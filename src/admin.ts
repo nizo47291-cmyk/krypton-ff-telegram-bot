@@ -1,5 +1,5 @@
 import { Context } from 'telegraf';
-import { db } from './db';
+import { db } from './db.js';
 
 export function getAdminIds(): number[] {
   const envAdmins = process.env.ADMIN_USER_IDS || process.env.ADMIN_ID || '';

@@ -1,4 +1,4 @@
-import { CheckResult } from './types';
+import { CheckResult } from './types.js';
 
 export async function checkFreeFireAccount(uid: string, region: string = 'ME'): Promise<CheckResult> {
   const endpoint = 'https://krypton-ff.vercel.app/api/freefire/check-account';

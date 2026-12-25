@@ -21,10 +21,10 @@ async function setWebhook() {
     process.exit(1);
   }
 
-  const baseUrl = appUrl.startsWith('http') ? appUrl : `https://${appUrl}`;
-  const webhookUrl = `${baseUrl}/api/telegram-webhook/${secret}`;
+  const baseUrl = (appUrl.startsWith('http') ? appUrl : `https://${appUrl}`).replace(/\/+$/, '');
+  const webhookUrl = `${baseUrl}/api/telegram-webhook`;
 
-  console.log(`📡 Registering webhook URL: ${webhookUrl}`);
+  console.log(`📡 Registering static webhook endpoint: ${webhookUrl}`);
 
   const url = `https://api.telegram.org/bot${token}/setWebhook`;
   try {
@@ -45,10 +45,10 @@ async function setWebhook() {
       console.log('✅ Webhook successfully registered with Telegram!');
       console.log('Result:', data.description);
     } else {
-      console.error('❌ Failed to register webhook:', data.description || data);
+      console.error('❌ Failed to register webhook:', data.description || 'Unknown Telegram API error');
     }
-  } catch (error: any) {
-    console.error('❌ Error calling Telegram setWebhook API:', error?.message);
+  } catch {
+    console.error('❌ Error calling Telegram setWebhook API.');
   }
 }
 

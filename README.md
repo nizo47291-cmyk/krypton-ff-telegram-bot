@@ -55,7 +55,7 @@ PORT=3000
 ```bash
 curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
      -H "Content-Type: application/json" \
-     -d '{"url": "https://<your-vercel-domain>.vercel.app/api/telegram-webhook/<WEBHOOK_SECRET>"}'
+     -d '{"url": "https://<your-vercel-domain>.vercel.app/api/telegram-webhook", "secret_token": "<WEBHOOK_SECRET>"}'
 ```
 
 ---

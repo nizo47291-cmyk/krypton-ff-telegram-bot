@@ -1,4 +1,4 @@
-import { UserHistoryItem, BotUser } from './types';
+import { UserHistoryItem, BotUser } from './types.js';
 
 // In-memory store with graceful persistence structures
 class BotDatabase {
