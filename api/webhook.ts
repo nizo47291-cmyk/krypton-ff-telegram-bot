@@ -1,4 +1,3 @@
-import { Telegraf } from 'telegraf';
 import { createBot } from '../src/bot';
 
 const bot = createBot();
@@ -9,14 +8,32 @@ export default async function handler(req: any, res: any) {
   }
 
   if (req.method === 'POST') {
-    if (!bot) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    if (!token || !bot) {
+      console.error('Webhook Error: TELEGRAM_BOT_TOKEN is missing or bot not initialized.');
       return res.status(500).json({ error: 'Bot not configured' });
     }
+
+    const secret = process.env.WEBHOOK_SECRET;
+    if (secret) {
+      const incomingSecret = req.headers['x-telegram-bot-api-secret-token'];
+      if (!incomingSecret || incomingSecret !== secret) {
+        console.warn('Webhook Warning: Unauthorized webhook request with invalid or missing secret token.');
+        return res.status(403).json({ error: 'Forbidden: Invalid secret token' });
+      }
+    }
+
     try {
       await bot.handleUpdate(req.body, res);
+      // Ensure HTTP 200 is sent if bot.handleUpdate hasn't already sent a response
+      if (!res.headersSent) {
+        return res.status(200).json({ ok: true });
+      }
     } catch (error: any) {
-      console.error('Vercel webhook execution error:', error);
-      return res.status(500).json({ error: 'Internal Server Error' });
+      console.error('Vercel webhook execution error occurred during update handling.');
+      if (!res.headersSent) {
+        return res.status(500).json({ error: 'Internal Server Error' });
+      }
     }
     return;
   }
